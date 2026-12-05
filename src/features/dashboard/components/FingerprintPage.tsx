@@ -13,20 +13,20 @@ export function FingerprintPage() {
     <>
       <PageHeading title={t.tour.nav.fingerprint} lead={d.pages.fingerprintLead} aside={<SampleChip />} />
       <div className="grid gap-3 desk:min-h-0 desk:flex-1 lg:grid-cols-12">
-        <section className="flex flex-col gap-8 rounded-[22px] bg-ink-900 p-6 text-white lg:col-span-5 lg:self-start">
+        <section className={`${panel} flex flex-col gap-8 p-6 text-ink-900 lg:col-span-5 lg:self-start`}>
           <div className="flex items-start justify-between gap-3">
             <span className="font-bold">{d.pages.device}</span>
-            <span className="flex items-center gap-2 text-sm text-success-300">
-              <span aria-hidden="true" className="size-2 rounded-full bg-success-300" />
+            <span className="flex items-center gap-2 text-sm font-bold text-success-700">
+              <span aria-hidden="true" className="size-2 rounded-full bg-success-500" />
               {d.pages.deviceOnline}
             </span>
           </div>
           <div className="flex flex-col gap-3">
-            <span className="font-display text-5xl font-bold text-accent-300" dir="ltr">
+            <span className="self-start text-5xl font-bold tracking-tight text-ink-900 tabular-nums" dir="ltr">
               {enrolled}/{d.employees.length}
             </span>
-            <span className="text-neutral-200">{d.pages.enrolled(enrolled, d.employees.length)}</span>
-            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-white/15">
+            <span className="text-ink-600">{d.pages.enrolled(enrolled, d.employees.length)}</span>
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-neutral-900/[0.08]">
               <div className="h-full rounded-full bg-success-500" style={{ width: `${(enrolled / d.employees.length) * 100}%` }} />
             </div>
           </div>
@@ -36,7 +36,7 @@ export function FingerprintPage() {
             <h2 className="text-lg text-ink-900">{d.fingerprint.pending}</h2>
             <Badge tone="warning">{pending.length}</Badge>
           </div>
-          <ul className="flex flex-col divide-y divide-neutral-100 desk:min-h-0 desk:overflow-auto">
+          <ul className="flex flex-col divide-y divide-neutral-900/[0.06] desk:min-h-0 desk:overflow-auto">
             {pending.map((employee) => (
               <EmployeeRow key={employee.name} employee={employee} />
             ))}

@@ -1,115 +1,232 @@
-// Dashboard home ("/dashboard" signed in): greeting, a sand hero with the day's
-// overview (clearance ring, three big numbers, the employee figure), the latest
-// employees and the open clearance. Sample data only — the real dashboards will
-// read from the backend, which also decides what each role sees.
+// Dashboard home ("/dashboard" signed in): a short greeting, four glass KPI tiles
+// that each carry a small chart, then monthly hires (columns), employees by
+// department (donut) and clearance progress (step bars). Sample data only — the
+// real dashboards will read from the backend, which also decides what each role sees.
+import type { ReactNode } from "react";
 import CountUp from "@/components/reactbits/CountUp";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { SessionUser } from "@/types/user";
-import { ClearanceCard, EmployeeRow, SampleChip, panel, short } from "./parts";
+import { ColumnChart, Donut, MiniRing, Sparkline, StepBar } from "./charts";
+import { SampleChip, panel } from "./parts";
 import { isRoleName, useDisplayName } from "./useDisplayName";
 
 export function DashboardHome({ user }: { user: SessionUser }) {
   const { lang, t } = useI18n();
   const d = t.demo;
+  const c = d.charts;
   const displayName = useDisplayName(user);
-  const done = d.approvedCount / d.departments.length;
+  const openRequests = d.pages.requests.length;
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3 px-2 pt-1">
-        <h1 key={lang} className="flex flex-col items-start font-display font-bold">
-          <span className="text-xl leading-tight text-ink-600 motion-safe:animate-rise">{d.hello}</span>
-          <span className="text-[36px] leading-[1.1] text-ink-900 motion-safe:animate-rise motion-safe:[animation-delay:120ms] desk:text-[clamp(28px,5dvh,48px)]">
-            {displayName}
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1">
+        <h1
+          key={lang}
+          className="flex items-baseline gap-2 text-[26px] leading-tight font-bold tracking-tight text-ink-900 motion-safe:animate-rise desk:text-[clamp(22px,3.6dvh,32px)]"
+        >
+          <span className="font-normal text-ink-600">{d.hello}</span>
+          {displayName}
         </h1>
-        <div className="flex items-center gap-2 pb-1">
-          {!isRoleName(user) && <span className="rounded-full bg-ink-900 px-3 py-1 text-sm font-bold text-white">{d.roles[user.role]}</span>}
+        <div className="flex items-center gap-2">
+          {!isRoleName(user) && (
+            <span className="rounded-full bg-ink-900 px-3 py-1 text-sm font-bold text-white">
+              {d.roles[user.role]}
+            </span>
+          )}
           <SampleChip />
         </div>
       </div>
 
-      {/* Hero: overview, numbers, ring, figure */}
-      <div className="relative isolate grid gap-6 overflow-hidden rounded-[22px] bg-gradient-to-br from-accent-100 via-neutral-50 to-neutral-200 p-6 md:grid-cols-[auto_1fr] md:items-center desk:py-[clamp(0.75rem,2.6dvh,1.75rem)]">
-        <div aria-hidden="true" className="absolute end-[4%] -bottom-[30%] -z-10 hidden size-72 rounded-full bg-[radial-gradient(circle,rgb(217_190_126/0.55),transparent_70%)] blur-xl lg:block" />
-        <img
-          src="/images/landing/hero-silhouette.webp"
-          alt=""
-          aria-hidden="true"
-          width={900}
-          height={1051}
-          decoding="async"
-          className="pointer-events-none absolute end-[3%] bottom-0 -z-10 hidden h-[92%] w-auto select-none lg:block"
-        />
-        <Ring value={done} label={d.ringLabel} />
-        <div className="flex flex-col gap-4 lg:pe-[22%]">
-          <div className={`flex flex-col ${short}`}>
-            <span className="text-lg font-bold text-ink-900">{d.overview}</span>
-            <span className="text-sm text-ink-600">{d.overviewLead}</span>
-          </div>
-          <ul className="grid grid-cols-3 gap-4">
-            {d.stats.map((stat, index) => (
-              <li key={stat.label} className="flex flex-col gap-1">
-                <span className="text-sm text-ink-600">{stat.label}</span>
-                <CountUp
-                  to={stat.value}
-                  duration={1.2}
-                  trigger="load"
-                  className={`font-display text-4xl leading-none font-bold md:text-5xl desk:text-[clamp(32px,6dvh,56px)] ${index === 0 ? "text-accent-700" : "text-ink-900"}`}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="grid gap-3 desk:min-h-0 desk:flex-1 lg:grid-cols-12">
-        <section aria-labelledby="demo-employees" className={`${panel} flex flex-col overflow-hidden p-5 lg:col-span-7 desk:min-h-0 desk:[@media(height<720px)]:py-3`}>
-          <h2 id="demo-employees" className="mb-2 text-lg text-ink-900 desk:[@media(height<720px)]:mb-0">
-            {d.employeesTitle}
-          </h2>
-          <ul className="flex flex-col divide-y divide-neutral-100 desk:min-h-0 desk:overflow-hidden">
-            {d.employees.slice(0, 4).map((employee, index) => (
-              <EmployeeRow
-                key={employee.name}
-                employee={employee}
-                className={`desk:py-[clamp(0.3rem,1.1dvh,0.7rem)] ${index >= 2 ? "desk:[@media(height<680px)]:hidden" : ""} ${index === 3 ? "desk:[@media(height<760px)]:hidden" : ""}`}
+      {/* KPI tiles: number first, a small visual beside it. */}
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi
+          label={c.employees}
+          value={
+            <CountUp to={d.stats[0].value} duration={1.2} trigger="load" />
+          }
+          note={c.employeesDelta}
+          noteTone="up"
+        >
+          <Sparkline
+            values={c.headcount}
+            label={c.headcountLabel}
+            className="h-10 w-24"
+          />
+        </Kpi>
+        <Kpi
+          label={c.attendance}
+          value={c.percent(c.attendanceValue)}
+          note={c.attendanceNote}
+        >
+          <MiniRing
+            value={c.attendanceValue}
+            label={`${c.attendance} ${c.percent(c.attendanceValue)}`}
+          />
+        </Kpi>
+        <Kpi
+          label={c.enrolment}
+          value={c.percent(c.enrolmentValue)}
+          note={c.enrolmentNote}
+        >
+          <MiniRing
+            value={c.enrolmentValue}
+            label={`${c.enrolment} ${c.percent(c.enrolmentValue)}`}
+            color="var(--color-success-500)"
+          />
+        </Kpi>
+        <Kpi label={c.clearance} value={openRequests} note={c.clearanceNote}>
+          <div aria-hidden="true" className="flex h-10 items-end gap-1">
+            {d.pages.requests.map((request) => (
+              <span
+                key={request.name}
+                className="w-2.5 rounded-t-[4px] bg-warning-500"
+                style={{
+                  height: `${(request.approved / d.departments.length) * 100}%`,
+                }}
               />
             ))}
-          </ul>
+          </div>
+        </Kpi>
+      </ul>
+
+      <div className="grid gap-3 desk:min-h-0 desk:flex-1 lg:grid-cols-12">
+        <section
+          aria-labelledby="chart-hires"
+          className={`${panel} flex flex-col gap-3 p-5 lg:col-span-5 desk:min-h-0`}
+        >
+          <ChartHead id="chart-hires" title={c.hiresTitle} lead={c.hiresLead} />
+          <ColumnChart data={c.hires} label={c.hiresTitle} tip={c.hiresTip} />
         </section>
-        <ClearanceCard title={d.clearanceTitle} approvedCount={d.approvedCount} className="lg:col-span-5" />
+
+        <section
+          aria-labelledby="chart-depts"
+          className={`${panel} flex flex-col gap-3 p-5 lg:col-span-3 desk:min-h-0 desk:overflow-hidden`}
+        >
+          <ChartHead id="chart-depts" title={c.deptTitle} />
+          <Donut data={c.depts} label={c.deptTitle} totalLabel={c.total} />
+        </section>
+
+        <div className="flex flex-col gap-3 lg:col-span-4 desk:min-h-0">
+          <section
+            aria-labelledby="chart-clearance"
+            className={`${panel} flex shrink-0 flex-col gap-4 p-5`}
+          >
+            <ChartHead id="chart-clearance" title={c.progressTitle} />
+            <ul className="flex flex-col gap-4 desk:gap-[clamp(0.5rem,2dvh,1.25rem)]">
+              {d.pages.requests.map((request) => (
+                <li key={request.name} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-600"
+                    >
+                      {Array.from(request.name)[0]}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-bold text-ink-900">
+                        {request.name}
+                      </span>
+                      <span className="text-sm text-neutral-500">
+                        {request.reason}
+                      </span>
+                    </span>
+                    <span
+                      className="text-sm font-bold text-ink-900 tabular-nums"
+                      dir="ltr"
+                    >
+                      {c.steps(request.approved, d.departments.length)}
+                    </span>
+                  </div>
+                  <StepBar
+                    done={request.approved}
+                    steps={d.departments}
+                    label={`${request.name}: ${d.clearanceMeta(request.approved)}`}
+                  />
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-600">
+              <li className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-success-500"
+                />
+                {d.approved}
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-neutral-900/15"
+                />
+                {d.pending}
+              </li>
+            </ul>
+          </section>
+
+          <section
+            aria-labelledby="chart-week"
+            className={`${panel} flex flex-1 flex-col gap-3 p-5 desk:min-h-0`}
+          >
+            <ChartHead id="chart-week" title={c.weekTitle} />
+            <ColumnChart data={c.week} label={c.weekTitle} tip={c.weekTip} />
+          </section>
+        </div>
       </div>
     </>
   );
 }
 
-/** Progress ring, like the "11%" ring in the payment reference. */
-function Ring({ value, label }: { value: number; label: string }) {
-  const r = 42;
-  const c = 2 * Math.PI * r;
+function ChartHead({
+  id,
+  title,
+  lead,
+}: {
+  id: string;
+  title: string;
+  lead?: string;
+}) {
   return (
-    <div className="flex items-center gap-4 md:flex-col md:gap-2">
-      <div className="relative size-24 shrink-0 desk:size-[clamp(4.5rem,13dvh,7rem)]">
-        <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="50" cy="50" r={r} fill="none" stroke="rgb(28 26 23 / 0.08)" strokeWidth="10" />
-          <circle
-            cx="50"
-            cy="50"
-            r={r}
-            fill="none"
-            stroke="var(--color-accent-700)"
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - value)}
-          />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold text-ink-900" dir="ltr">
-          {Math.round(value * 100)}%
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="text-base font-bold text-ink-900">
+        {title}
+      </h2>
+      {lead && <span className="text-xs text-neutral-500">{lead}</span>}
+    </div>
+  );
+}
+
+function Kpi({
+  label,
+  value,
+  note,
+  noteTone,
+  children,
+}: {
+  label: string;
+  value: ReactNode;
+  note: string;
+  noteTone?: "up";
+  children: ReactNode;
+}) {
+  return (
+    <li
+      className={`${panel} flex items-center justify-between gap-3 px-5 py-4 desk:py-[clamp(0.6rem,1.8dvh,1rem)]`}
+    >
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate text-sm text-ink-600">{label}</span>
+        <span
+          className="self-start text-3xl leading-tight font-bold tracking-tight text-ink-900 tabular-nums"
+          dir="ltr"
+        >
+          {value}
+        </span>
+        <span
+          className={`truncate text-xs ${noteTone === "up" ? "font-bold text-success-700" : "text-neutral-500"}`}
+        >
+          {note}
         </span>
       </div>
-      <span className="text-sm font-bold text-ink-600">{label}</span>
-    </div>
+      {children}
+    </li>
   );
 }

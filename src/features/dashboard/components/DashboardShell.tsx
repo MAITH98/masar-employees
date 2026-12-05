@@ -1,5 +1,5 @@
-// Signed-in app frame: no site header or footer, no outer card — a
-// dark icon sidebar (the dashboard pages) and the page beside it. The avatar at the
+// Signed-in app frame: no site header or footer, no outer card — light frosted
+// glass on a soft colour wash: a glass icon sidebar (the dashboard pages) and the page beside it. The avatar at the
 // foot of the sidebar opens an account sheet with the language switch, links
 // to the website and contact, and log out. On small screens the sidebar becomes a top bar.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { LogoMark } from "@/components/ui/Logo";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { SessionUser } from "@/types/user";
 import { CHAPTER_ICONS } from "@/features/landing/components/SystemTour";
+import { glass } from "./parts";
 import { useDisplayName } from "./useDisplayName";
 
 const iconClass = "size-5";
@@ -24,7 +25,7 @@ function HomeIcon() {
 
 const railItem =
   "flex size-11 items-center justify-center rounded-[14px] transition-colors " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-300";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chart-1";
 
 export function DashboardShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const { t } = useI18n();
@@ -45,14 +46,20 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
   ];
 
   return (
-    <section className="flex w-full flex-1 p-2 md:p-3 desk:min-h-0">
+    <section className="relative isolate flex w-full flex-1 p-2 md:p-3 desk:min-h-0">
+      {/* The wash the glass blurs: pale sea blue, sail gold and aqua light. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f4f6f9]">
+        <div className="absolute -start-[10%] -top-[20%] size-[60vmax] rounded-full bg-[radial-gradient(circle,rgb(42_120_214/0.16),transparent_65%)]" />
+        <div className="absolute -end-[15%] top-[20%] size-[55vmax] rounded-full bg-[radial-gradient(circle,rgb(237_161_0/0.12),transparent_65%)]" />
+        <div className="absolute start-[30%] -bottom-[30%] size-[50vmax] rounded-full bg-[radial-gradient(circle,rgb(27_175_122/0.10),transparent_65%)]" />
+      </div>
       <div className="mx-auto flex w-full flex-col gap-3 lg:flex-row desk:min-h-0">
         <nav
           aria-label={t.demo.menu}
-          className="flex shrink-0 items-center gap-2 rounded-[22px] bg-ink-900 px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4"
+          className={`flex shrink-0 items-center gap-2 rounded-[26px] px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4 ${glass}`}
         >
-          <Link to="/dashboard" aria-label={t.tour.nav.home} className="rounded-card focus-visible:outline-2 focus-visible:outline-accent-300 lg:mb-4">
-            <LogoMark surface="dark" className="size-9 lg:size-10" />
+          <Link to="/dashboard" aria-label={t.tour.nav.home} className="rounded-card focus-visible:outline-2 focus-visible:outline-chart-1 lg:mb-4">
+            <LogoMark surface="light" className="size-9 lg:size-10" />
           </Link>
 
           <ul className="flex gap-1 lg:flex-col lg:gap-2">
@@ -64,7 +71,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
                   aria-label={item.label}
                   title={item.label}
                   className={({ isActive }) =>
-                    `${railItem} ${isActive ? "bg-accent-500 text-ink-900" : "text-neutral-300 hover:bg-white/10 hover:text-white"}`
+                    `${railItem} ${isActive ? "bg-ink-900 text-white shadow-[0_6px_16px_-8px_rgb(14_31_43/0.6)]" : "text-ink-600 hover:bg-white/80 hover:text-ink-900"}`
                   }
                 >
                   {item.icon}
@@ -131,7 +138,7 @@ function AccountSheet({ user }: { user: SessionUser }) {
         aria-controls={sheetId}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
-        className="flex size-11 items-center justify-center rounded-full bg-accent-100 font-bold text-ink-900 ring-accent-500 transition-shadow hover:ring-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-300 aria-expanded:ring-2"
+        className="flex size-11 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-600 ring-chart-1 transition-shadow hover:ring-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chart-1 aria-expanded:ring-2"
       >
         {Array.from(name)[0]}
       </button>
@@ -143,12 +150,12 @@ function AccountSheet({ user }: { user: SessionUser }) {
         aria-label={t.demo.account}
         hidden={!open}
         className={
-          "absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-[22px] border border-neutral-200 bg-white p-4 text-ink-900 shadow-[0_18px_40px_-18px_rgb(28_26_23/0.45)] " +
+          `absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-[26px] bg-white/80! p-4 text-ink-900 ${glass} ` +
           "lg:start-full lg:end-auto lg:top-auto lg:bottom-0 lg:ms-3 lg:mt-0"
         }
       >
-        <div className="flex items-center gap-3 border-b border-neutral-200 pb-3">
-          <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-accent-100 font-bold">
+        <div className="flex items-center gap-3 border-b border-neutral-900/[0.06] pb-3">
+          <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-600">
             {Array.from(name)[0]}
           </span>
           <span className="flex min-w-0 flex-col">
@@ -159,19 +166,19 @@ function AccountSheet({ user }: { user: SessionUser }) {
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-200 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-neutral-900/[0.06] py-3">
           <span className="font-bold text-ink-600">{t.demo.language}</span>
           <LanguageToggle />
         </div>
 
-        <ul className="flex flex-col border-b border-neutral-200 py-2">
+        <ul className="flex flex-col border-b border-neutral-900/[0.06] py-2">
           <li>
-            <Link to="/" className="flex min-h-11 items-center rounded-card px-2 font-bold hover:bg-neutral-100">
+            <Link to="/" className="flex min-h-11 items-center rounded-card px-2 font-bold hover:bg-white/80">
               {t.demo.site}
             </Link>
           </li>
           <li>
-            <Link to="/contact" className="flex min-h-11 items-center rounded-card px-2 font-bold hover:bg-neutral-100">
+            <Link to="/contact" className="flex min-h-11 items-center rounded-card px-2 font-bold hover:bg-white/80">
               {t.nav.contact}
             </Link>
           </li>

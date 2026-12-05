@@ -135,6 +135,14 @@
 
   /* The one elevation shadow: tight + soft, light from above, tinted ink navy. */
   --shadow-raised: 0 1px 2px rgb(14 31 43 / 0.08), 0 16px 40px rgb(14 31 43 / 0.12);
+
+  /* Dashboard charts: categorical series in this fixed order (validated for
+     colour-blind separation on a light surface). Slots 2–4 are under 3:1 on
+     white, so every chart using them also shows its values as text. */
+  --color-chart-1: #2a78d6;
+  --color-chart-2: #eb6834;
+  --color-chart-3: #1baf7a;
+  --color-chart-4: #eda100;
 }
 
 /* Mobile: radii about 20% smaller than desktop. */
