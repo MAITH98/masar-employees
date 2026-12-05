@@ -30,7 +30,7 @@ export function NotFoundView({ inApp = false }: { inApp?: boolean }) {
   );
 
   if (inApp) {
-    return <div className="flex flex-1 items-center rounded-[22px] bg-white p-8 md:p-12">{words}</div>;
+    return <div className="flex flex-1 items-center rounded-[22px] border border-neutral-200 bg-white p-8 md:p-12">{words}</div>;
   }
 
   return (

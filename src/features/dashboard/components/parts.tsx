@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
-export const panel = "rounded-[22px] bg-white";
+export const panel = "rounded-[22px] border border-neutral-200 bg-white";
 export const short = "desk:[@media(height<720px)]:hidden";
 
 export function PageHeading({ title, lead, aside }: { title: string; lead?: string; aside?: ReactNode }) {
@@ -22,7 +22,7 @@ export function PageHeading({ title, lead, aside }: { title: string; lead?: stri
 
 export function SampleChip() {
   const { t } = useI18n();
-  return <span className="rounded-full bg-white px-3 py-1 text-sm text-ink-600">{t.demo.sample}</span>;
+  return <span className="rounded-full bg-neutral-100 px-3 py-1 text-sm text-ink-600">{t.demo.sample}</span>;
 }
 
 type Employee = { name: string; dept: string; enrolled: boolean };

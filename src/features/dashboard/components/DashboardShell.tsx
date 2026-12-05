@@ -1,8 +1,7 @@
 // Signed-in app frame: no site header or footer — a rounded app window with a
-// dark icon sidebar (the dashboard pages, then the website and contact links
-// that used to live in the header) and the page beside it. The avatar at the
-// foot of the sidebar opens an account sheet with the language switch and log
-// out. On small screens the sidebar becomes a top bar.
+// dark icon sidebar (the dashboard pages) and the page beside it. The avatar at the
+// foot of the sidebar opens an account sheet with the language switch, links
+// to the website and contact, and log out. On small screens the sidebar becomes a top bar.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Form, Link, NavLink } from "react-router";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
@@ -19,24 +18,6 @@ function HomeIcon() {
     <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 10.5 12 4l8 6.5V20H4z" />
       <path d="M9.5 20v-5h5v5" />
-    </svg>
-  );
-}
-
-function GlobeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
-    </svg>
-  );
-}
-
-function MailIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3 7 9 6 9-6" />
     </svg>
   );
 }
@@ -62,14 +43,10 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
       };
     }),
   ];
-  const site = [
-    { to: "/", label: t.demo.site, icon: <GlobeIcon /> },
-    { to: "/contact", label: t.nav.contact, icon: <MailIcon /> },
-  ];
 
   return (
     <section className="flex w-full flex-1 p-2 md:p-3 desk:min-h-0">
-      <div className="mx-auto flex w-full flex-col gap-3 rounded-[30px] border border-neutral-200 bg-neutral-100 p-3 shadow-[0_6px_20px_-12px_rgb(28_26_23/0.3)] lg:flex-row desk:min-h-0">
+      <div className="mx-auto flex w-full flex-col gap-3 rounded-[30px] border border-neutral-200 bg-white p-3 shadow-[0_6px_20px_-12px_rgb(28_26_23/0.3)] lg:flex-row desk:min-h-0">
         <nav
           aria-label={t.demo.menu}
           className="flex shrink-0 items-center gap-2 rounded-[22px] bg-ink-900 px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4"
@@ -97,13 +74,6 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
           </ul>
 
           <ul className="ms-auto flex gap-1 lg:ms-0 lg:mt-auto lg:flex-col lg:gap-2">
-            {site.map((item) => (
-              <li key={item.to} className="max-sm:hidden">
-                <Link to={item.to} aria-label={item.label} title={item.label} className={`${railItem} text-neutral-300 hover:bg-white/10 hover:text-white`}>
-                  {item.icon}
-                </Link>
-              </li>
-            ))}
             <li>
               <AccountSheet user={user} />
             </li>
@@ -194,7 +164,7 @@ function AccountSheet({ user }: { user: SessionUser }) {
           <LanguageToggle />
         </div>
 
-        <ul className="flex flex-col pt-2 sm:hidden">
+        <ul className="flex flex-col border-b border-neutral-200 py-2">
           <li>
             <Link to="/" className="flex min-h-11 items-center rounded-card px-2 font-bold hover:bg-neutral-100">
               {t.demo.site}
