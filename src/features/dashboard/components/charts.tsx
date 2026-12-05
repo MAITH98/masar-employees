@@ -3,8 +3,21 @@
 // an accessible name that states its numbers.
 import { useId, useState } from "react";
 
-/** Single-series trend line with a soft area and an end dot. */
-export function Sparkline({ values, label, className = "" }: { values: number[]; label: string; className?: string }) {
+/** Single-series trend line with a soft area and an end dot. `surface` is the
+ *  colour behind it (the end dot's ring), for use on the warm-ink card. */
+export function Sparkline({
+  values,
+  label,
+  color = "var(--color-chart-1)",
+  surface = "white",
+  className = "",
+}: {
+  values: number[];
+  label: string;
+  color?: string;
+  surface?: string;
+  className?: string;
+}) {
   const id = useId();
   const w = 120;
   const h = 40;
@@ -18,13 +31,13 @@ export function Sparkline({ values, label, className = "" }: { values: number[];
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className={`overflow-visible rtl:-scale-x-100 ${className}`}>
       <defs>
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="var(--color-chart-1)" stopOpacity="0.18" />
-          <stop offset="1" stopColor="var(--color-chart-1)" stopOpacity="0" />
+          <stop offset="0" stopColor={color} stopOpacity="0.22" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${line} L${x(last)},${h} L${x(0)},${h} Z`} fill={`url(#${id})`} />
-      <path d={line} fill="none" stroke="var(--color-chart-1)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={x(last)} cy={y(values[last])} r="4" fill="var(--color-chart-1)" stroke="white" strokeWidth="2" />
+      <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x(last)} cy={y(values[last])} r="4" fill={color} stroke={surface} strokeWidth="2" />
     </svg>
   );
 }
@@ -57,16 +70,9 @@ export function MiniRing({ value, label, color = "var(--color-chart-1)", size = 
   );
 }
 
-/** Column chart, one series. Each column shows its value on hover or focus. */
-export function ColumnChart({
-  data,
-  label,
-  tip,
-}: {
-  data: { label: string; value: number }[];
-  label: string;
-  tip: (value: number) => string;
-}) {
+/** Column chart, one series, in the brand style: pale sea-blue columns and the
+ *  highest in sail gold. Each column shows its value on hover or focus. */
+export function ColumnChart({ data, label, tip }: { data: { label: string; value: number }[]; label: string; tip: (value: number) => string }) {
   const max = Math.max(...data.map((d) => d.value));
   const top = Math.ceil(max / 5) * 5;
   const peak = data.findIndex((d) => d.value === max);
@@ -91,10 +97,10 @@ export function ColumnChart({
               key={d.label}
               tabIndex={0}
               aria-label={`${d.label}: ${tip(d.value)}`}
-              className="group relative flex h-full flex-1 items-end justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-chart-1/40"
+              className="group relative flex h-full flex-1 items-end justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ink-900/40"
             >
               <span
-                className={`w-full max-w-6 rounded-t-[4px] transition-[filter,height] duration-500 group-hover:brightness-110 ${i === peak ? "bg-chart-1" : "bg-chart-1/35"}`}
+                className={`w-full max-w-6 rounded-t-[4px] transition-[filter,height] duration-500 group-hover:brightness-110 ${i === peak ? "bg-accent-500" : "bg-primary-200"}`}
                 style={{ height: `${(d.value / top) * 100}%` }}
               />
               <span

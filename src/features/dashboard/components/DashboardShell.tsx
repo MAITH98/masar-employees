@@ -1,15 +1,17 @@
-// Signed-in app frame: no site header or footer, no outer card — light frosted
-// glass on a soft colour wash: a glass icon sidebar (the dashboard pages) and the page beside it. The avatar at the
+// Signed-in app frame: no site header or footer, no outer card. A near-white
+// background with frosted white panels: a glass icon sidebar whose warm-ink
+// pill slides to the current page (like the public nav), and the page beside it. The avatar at the
 // foot of the sidebar opens an account sheet with the language switch, links
 // to the website and contact, and log out. On small screens the sidebar becomes a top bar.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { Form, Link, NavLink } from "react-router";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { LogoMark } from "@/components/ui/Logo";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { SessionUser } from "@/types/user";
 import { CHAPTER_ICONS } from "@/features/landing/components/SystemTour";
-import { glass } from "./parts";
+import { glass } from "@/components/ui/surface";
 import { useDisplayName } from "./useDisplayName";
 
 const iconClass = "size-5";
@@ -25,7 +27,7 @@ function HomeIcon() {
 
 const railItem =
   "flex size-11 items-center justify-center rounded-[14px] transition-colors " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chart-1";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
 export function DashboardShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const { t } = useI18n();
@@ -46,19 +48,10 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
   ];
 
   return (
-    <section className="relative isolate flex w-full flex-1 p-2 md:p-3 desk:min-h-0">
-      {/* The wash the glass blurs: pale sea blue, sail gold and aqua light. */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f4f6f9]">
-        <div className="absolute -start-[10%] -top-[20%] size-[60vmax] rounded-full bg-[radial-gradient(circle,rgb(42_120_214/0.16),transparent_65%)]" />
-        <div className="absolute -end-[15%] top-[20%] size-[55vmax] rounded-full bg-[radial-gradient(circle,rgb(237_161_0/0.12),transparent_65%)]" />
-        <div className="absolute start-[30%] -bottom-[30%] size-[50vmax] rounded-full bg-[radial-gradient(circle,rgb(27_175_122/0.10),transparent_65%)]" />
-      </div>
-      <div className="mx-auto flex w-full flex-col gap-3 lg:flex-row desk:min-h-0">
-        <nav
-          aria-label={t.demo.menu}
-          className={`flex shrink-0 items-center gap-2 rounded-[26px] px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4 ${glass}`}
-        >
-          <Link to="/dashboard" aria-label={t.tour.nav.home} className="rounded-card focus-visible:outline-2 focus-visible:outline-chart-1 lg:mb-4">
+    <section className="flex w-full flex-1 bg-neutral-50 p-3 md:p-5 lg:p-7 desk:min-h-0 desk:py-[clamp(1rem,3dvh,1.75rem)]">
+      <div className="mx-auto flex w-full flex-col gap-4 lg:flex-row lg:gap-7 desk:min-h-0">
+        <nav aria-label={t.demo.menu} className={`relative z-40 flex shrink-0 items-center gap-2 rounded-[26px] px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4 ${glass}`}>
+          <Link to="/dashboard" aria-label={t.tour.nav.home} className="rounded-card focus-visible:outline-2 focus-visible:outline-ink-900 lg:mb-4">
             <LogoMark surface="light" className="size-9 lg:size-10" />
           </Link>
 
@@ -70,11 +63,25 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
                   end
                   aria-label={item.label}
                   title={item.label}
-                  className={({ isActive }) =>
-                    `${railItem} ${isActive ? "bg-ink-900 text-white shadow-[0_6px_16px_-8px_rgb(14_31_43/0.6)]" : "text-ink-600 hover:bg-white/80 hover:text-ink-900"}`
-                  }
+                  className={({ isActive }) => `relative ${railItem} ${isActive ? "text-white" : "text-ink-600 hover:bg-white/80 hover:text-ink-900"}`}
                 >
-                  {item.icon}
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <motion.span
+                          layoutId="rail-pill"
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-[14px] bg-ink-900 shadow-[0_6px_14px_-6px_rgb(28_26_23/0.6)]"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 34,
+                          }}
+                        />
+                      )}
+                      <span className="relative">{item.icon}</span>
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
@@ -87,7 +94,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
           </ul>
         </nav>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3 desk:min-h-0">{children}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-6 desk:min-h-0 desk:gap-[clamp(0.9rem,2.6dvh,1.5rem)]">{children}</div>
       </div>
     </section>
   );
@@ -138,7 +145,7 @@ function AccountSheet({ user }: { user: SessionUser }) {
         aria-controls={sheetId}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
-        className="flex size-11 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-600 ring-chart-1 transition-shadow hover:ring-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chart-1 aria-expanded:ring-2"
+        className="flex size-11 items-center justify-center rounded-full bg-accent-100 font-bold text-ink-900 ring-accent-500 transition-shadow hover:ring-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 aria-expanded:ring-2"
       >
         {Array.from(name)[0]}
       </button>
@@ -150,12 +157,12 @@ function AccountSheet({ user }: { user: SessionUser }) {
         aria-label={t.demo.account}
         hidden={!open}
         className={
-          `absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-[26px] bg-white/80! p-4 text-ink-900 ${glass} ` +
+          `absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-[26px] border border-white bg-[#fdfcf9]/97 p-4 text-ink-900 shadow-[0_24px_60px_-20px_rgb(28_26_23/0.45)] ` +
           "lg:start-full lg:end-auto lg:top-auto lg:bottom-0 lg:ms-3 lg:mt-0"
         }
       >
         <div className="flex items-center gap-3 border-b border-neutral-900/[0.06] pb-3">
-          <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-600">
+          <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-accent-100 font-bold text-ink-900">
             {Array.from(name)[0]}
           </span>
           <span className="flex min-w-0 flex-col">
@@ -189,7 +196,15 @@ function AccountSheet({ user }: { user: SessionUser }) {
             type="submit"
             className="flex min-h-11 w-full items-center gap-3 rounded-card px-2 font-bold text-error-700 hover:bg-error-50 focus-visible:outline-2 focus-visible:outline-error-700"
           >
-            <svg viewBox="0 0 24 24" className="size-5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              className="size-5 rtl:-scale-x-100"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" />
             </svg>
             {t.nav.logout}

@@ -12,8 +12,8 @@ export function FingerprintPage() {
   return (
     <>
       <PageHeading title={t.tour.nav.fingerprint} lead={d.pages.fingerprintLead} aside={<SampleChip />} />
-      <div className="grid gap-3 desk:min-h-0 desk:flex-1 lg:grid-cols-12">
-        <section className={`${panel} flex flex-col gap-8 p-6 text-ink-900 lg:col-span-5 lg:self-start`}>
+      <div className="grid gap-4 lg:gap-6 desk:min-h-0 desk:flex-1 lg:grid-cols-12">
+        <section className={`${panel} flex flex-col gap-8 p-6 text-ink-900 lg:p-7 lg:col-span-5 lg:self-start`}>
           <div className="flex items-start justify-between gap-3">
             <span className="font-bold">{d.pages.device}</span>
             <span className="flex items-center gap-2 text-sm font-bold text-success-700">
@@ -31,7 +31,7 @@ export function FingerprintPage() {
             </div>
           </div>
         </section>
-        <section aria-label={d.fingerprint.pending} className={`${panel} flex flex-col p-5 lg:col-span-7 desk:min-h-0`}>
+        <section aria-label={d.fingerprint.pending} className={`${panel} flex flex-col p-6 lg:col-span-7 lg:p-7 desk:min-h-0`}>
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 className="text-lg text-ink-900">{d.fingerprint.pending}</h2>
             <Badge tone="warning">{pending.length}</Badge>

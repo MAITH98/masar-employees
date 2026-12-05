@@ -2,21 +2,18 @@
 // panel, an employee row, and the clearance card with its checkmark timeline.
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { glass } from "@/components/ui/surface";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
-// Light frosted glass: translucent white, blurred backdrop, a bright inner edge.
-export const glass =
-  "border border-white/80 bg-white/60 backdrop-blur-2xl backdrop-saturate-150 " +
-  "shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_14px_36px_-20px_rgb(14_31_43/0.22)]";
 export const panel = `rounded-[26px] ${glass}`;
 export const short = "desk:[@media(height<720px)]:hidden";
 
 export function PageHeading({ title, lead, aside }: { title: string; lead?: string; aside?: ReactNode }) {
   const { lang } = useI18n();
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 px-2 pt-1">
+    <div className="flex flex-wrap items-end justify-between gap-4 px-2">
       <div key={lang} className="flex flex-col">
-        <h1 className="text-[28px] leading-[1.15] font-bold tracking-tight text-ink-900 motion-safe:animate-rise desk:text-[clamp(24px,4dvh,34px)]">{title}</h1>
+        <h1 className="font-display text-[34px] leading-[1.15] font-bold text-ink-900 motion-safe:animate-rise desk:text-[clamp(28px,5dvh,44px)]">{title}</h1>
         {lead && <p className="text-ink-600">{lead}</p>}
       </div>
       {aside && <div className="flex items-center gap-2 pb-1">{aside}</div>}
@@ -36,7 +33,7 @@ export function EmployeeRow({ employee, className = "" }: { employee: Employee; 
   return (
     <li className={`flex flex-col items-start gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${className}`}>
       <span className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-600">
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-100 font-bold text-ink-900">
           {Array.from(employee.name)[0]}
         </span>
         <span className="flex flex-col">
@@ -64,7 +61,9 @@ export function ClearanceCard({
   const { t } = useI18n();
   const d = t.demo;
   return (
-    <section className={`${panel} flex flex-col gap-4 overflow-hidden p-5 text-ink-900 desk:min-h-0 desk:[@media(height<720px)]:gap-2 desk:[@media(height<720px)]:py-3 ${className}`}>
+    <section
+      className={`${panel} flex flex-col gap-4 overflow-hidden p-6 text-ink-900 lg:p-7 desk:min-h-0 desk:[@media(height<720px)]:gap-2 desk:[@media(height<720px)]:py-3 ${className}`}
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg">{title}</h2>
         <span className="shrink-0 rounded-full bg-neutral-900/[0.05] px-3 py-1 text-sm text-ink-600">{d.clearanceMeta(approvedCount)}</span>
