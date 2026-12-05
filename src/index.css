@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Desktop tall enough for the one-screen public pages (no page scroll). */
+@custom-variant desk (@media (width >= 64rem) and (height >= 40rem));
+/* Devices with a real hover (mouse, trackpad) vs touch-only screens. */
+@custom-variant can-hover (@media (hover: hover));
+@custom-variant no-hover (@media (hover: none));
+
+/*
+ * Design tokens — the single source for the Style Guide (/style-guide).
+ * Palette: Oman's sea in a formal, sultanic register, taken from the
+ * dhow-on-ribbon reference poster.
+ *   neutral  = white page, sand fills (50–300), ink navy text (500–900)
+ *   primary  = the Sea of Oman, from shallow water to deep night blue
+ *   accent   = dhow-sail gold, for small details only (lines, numbers on navy)
+ *
+ * Text colours: neutral-900 primary, neutral-600 secondary, neutral-500 tertiary.
+ * 60/30/10: white backgrounds, navy text and panels, gold accent.
+ * System colours are for states only: success = approved, warning = pending,
+ * error = rejected / destructive.
+ */
+@theme static {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Amiri", "IBM Plex Sans Arabic", serif;
+
+  --color-neutral-50: #fcfbf8;
+  --color-neutral-100: #f0ede3;
+  --color-neutral-200: #e4e0d1;
+  --color-neutral-300: #d2ccb8;
+  --color-neutral-400: #a8a28e;
+  --color-neutral-500: #5a605e;
+  --color-neutral-600: #4c5960;
+  --color-neutral-700: #33424c;
+  --color-neutral-800: #1d2e3a;
+  --color-neutral-900: #0e1f2b;
+
+  --color-primary-50: #eef4f8;
+  --color-primary-100: #d6e5ef;
+  --color-primary-200: #afcadd;
+  --color-primary-300: #7fa9c6;
+  --color-primary-400: #4f86ad;
+  --color-primary-500: #2c6a93;
+  --color-primary-600: #1f5579;
+  --color-primary-700: #17435f;
+  --color-primary-800: #113449;
+  --color-primary-900: #0b2536;
+
+  /* Warm ink: neutral dark text with no blue cast (home headline). */
+  --color-ink-900: #1c1a17;
+  --color-ink-600: #4c4a45;
+
+  --color-accent-100: #f3ead3;
+  --color-accent-300: #d9be7e;
+  --color-accent-500: #b8913f;
+  --color-accent-700: #7e6024;
+
+  --color-success-50: #e8f1ea;
+  --color-success-300: #7cc596; /* text on dark surfaces */
+  --color-success-500: #3f8f5c;
+  --color-success-700: #2e6b45;
+  --color-warning-50: #f7edd9;
+  --color-warning-500: #c98a2b;
+  --color-warning-700: #8f5b12;
+  --color-error-50: #f7e4e1;
+  --color-error-500: #c9452f;
+  --color-error-700: #a52a1f;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 20px;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-wipe: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-wipe-ltr: wipe-ltr 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-grow: grow 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-pop: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  /* Callout-title motion: a block wipes open from the start side, a square pops in. */
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes wipe-ltr {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes grow {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.35em;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
+  }
+
+  /* The one elevation shadow: tight + soft, light from above, tinted ink navy. */
+  --shadow-raised: 0 1px 2px rgb(14 31 43 / 0.08), 0 16px 40px rgb(14 31 43 / 0.12);
+}
+
+/* Mobile: radii about 20% smaller than desktop. */
+@media (width < 48rem) {
+  :root {
+    --radius-card: 10px;
+    --radius-panel: 16px;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-base leading-[1.6] text-neutral-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply leading-[1.25] font-bold;
+  }
+
+  /* Display headings (hero, section titles) use the formal Naskh face. */
+  .font-display {
+    @apply leading-[1.2];
+  }
+}
+
+@layer components {
+  /* Frosted panel for floating cards; solid when the user asks for less transparency. */
+  .glass {
+    background-color: color-mix(in srgb, var(--color-neutral-50) 94%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background-color: var(--color-neutral-50);
+      backdrop-filter: none;
+    }
+  }
+}
