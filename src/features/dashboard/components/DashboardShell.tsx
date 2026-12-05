@@ -1,4 +1,4 @@
-// Signed-in app frame: no site header or footer — a rounded app window with a
+// Signed-in app frame: no site header or footer, no outer card — a
 // dark icon sidebar (the dashboard pages) and the page beside it. The avatar at the
 // foot of the sidebar opens an account sheet with the language switch, links
 // to the website and contact, and log out. On small screens the sidebar becomes a top bar.
@@ -46,7 +46,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
 
   return (
     <section className="flex w-full flex-1 p-2 md:p-3 desk:min-h-0">
-      <div className="mx-auto flex w-full flex-col gap-3 rounded-[30px] border border-neutral-200 bg-white p-3 shadow-[0_6px_20px_-12px_rgb(28_26_23/0.3)] lg:flex-row desk:min-h-0">
+      <div className="mx-auto flex w-full flex-col gap-3 lg:flex-row desk:min-h-0">
         <nav
           aria-label={t.demo.menu}
           className="flex shrink-0 items-center gap-2 rounded-[22px] bg-ink-900 px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4"
