@@ -21,7 +21,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "dashboard",
-            handle: { fitViewport: true },
+            handle: { fitViewport: true, fitPhone: true },
             lazy: { Component: async () => (await import("./routes/dashboard")).Component },
             children: [
               { index: true, lazy: { Component: async () => (await import("./routes/dashboard-pages")).Home } },

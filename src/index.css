@@ -2,6 +2,10 @@
 
 /* Desktop tall enough for the one-screen public pages (no page scroll). */
 @custom-variant desk (@media (width >= 64rem) and (height >= 40rem));
+/* Phones and tablets held upright, tall enough to fit a one-screen page (/dashboard). */
+@custom-variant fitphone (@media (width < 64rem) and (height >= 36rem));
+/* Upright phones on the short side (iPhone SE, small Androids). */
+@custom-variant shortphone (@media (width < 40rem) and (height >= 36rem) and (height < 46rem));
 /* Devices with a real hover (mouse, trackpad) vs touch-only screens. */
 @custom-variant can-hover (@media (hover: hover));
 @custom-variant no-hover (@media (hover: none));

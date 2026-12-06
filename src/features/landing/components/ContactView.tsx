@@ -16,8 +16,8 @@ export function ContactView() {
   return (
     <section className="flex w-full flex-1 px-6 md:px-9">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 py-8 lg:grid-cols-12 lg:gap-x-10 desk:py-4">
-        <div className="flex flex-col items-start gap-6 lg:col-span-5">
-          <DisplayTitle lead={c.titleBefore} word={c.titleBrand} />
+        <div className="flex flex-col items-center gap-6 text-center lg:col-span-5 lg:items-start lg:text-start">
+          <DisplayTitle centered lead={c.titleBefore} word={c.titleBrand} />
           <p className="max-w-[40ch] text-lg leading-relaxed text-ink-600">{c.lead}</p>
         </div>
 
@@ -25,7 +25,7 @@ export function ContactView() {
           <li className="sm:col-span-2">
             <a
               href={`mailto:${contact.email}`}
-              className="group flex items-center justify-between gap-6 rounded-panel bg-ink-900 p-6 text-white shadow-[0_10px_30px_-18px_rgb(28_26_23/0.6)] transition-colors hover:bg-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 md:p-8"
+              className="group flex items-center justify-between gap-4 rounded-panel bg-ink-900 p-5 text-white sm:gap-6 sm:p-6 shadow-[0_10px_30px_-18px_rgb(28_26_23/0.6)] transition-colors hover:bg-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 md:p-8"
             >
               <span className="flex min-w-0 items-center gap-4">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-white/10 text-accent-300">
@@ -65,8 +65,9 @@ export function ContactView() {
 
 function ContactItem({ label, icon: glyph, children }: { label: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex flex-col gap-6 rounded-panel border border-neutral-200 bg-white p-6 md:p-8">
-      <span className="flex size-12 items-center justify-center rounded-card bg-neutral-100 text-accent-700">{glyph}</span>
+    // Phones: icon beside the text in a short row; from sm up, icon above the text.
+    <li className="flex items-center gap-4 rounded-panel border border-neutral-200 bg-white p-5 sm:flex-col sm:items-start sm:gap-6 sm:p-6 md:p-8">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-neutral-100 text-accent-700">{glyph}</span>
       <span className="flex flex-col gap-1">
         <span className="text-sm text-ink-600">{label}</span>
         <span className="text-lg font-bold text-ink-900">{children}</span>

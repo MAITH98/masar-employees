@@ -12,13 +12,17 @@ export function AccessView() {
   const a = t.access;
 
   return (
-    <EntrySplit>
-      <div className="flex flex-col items-start gap-8">
-        <DisplayTitle lead={a.titleBefore} word={a.titleBrand} />
-        <p className="max-w-[40ch] text-lg leading-relaxed text-ink-600">{a.lead}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <ArrowButtonLink to="/login">{t.nav.login}</ArrowButtonLink>
-          <ButtonLink to="/register" variant="secondary" size="lg" className={quietPill}>
+    <EntrySplit fitPhone>
+      <div className="flex flex-col items-center gap-8 text-center max-lg:gap-5 shortphone:gap-3 lg:items-start lg:text-start">
+        <DisplayTitle centered lead={a.titleBefore} word={a.titleBrand} />
+        <p className="max-w-[40ch] text-lg leading-relaxed text-ink-600 max-sm:text-base shortphone:text-sm">{a.lead}</p>
+        {/* Phones: the two pills share one row (stacked under 360px) so the
+            showcase keeps room on one screen. */}
+        <div className="flex w-full flex-col gap-3 min-[360px]:flex-row min-[360px]:items-center sm:w-auto sm:flex-wrap sm:justify-center lg:justify-start">
+          <ArrowButtonLink to="/login" className="max-sm:flex-1 max-sm:ps-5">
+            {t.nav.login}
+          </ArrowButtonLink>
+          <ButtonLink to="/register" variant="secondary" size="lg" className={`${quietPill} max-sm:flex-1 max-sm:px-4`}>
             {t.nav.register}
           </ButtonLink>
         </div>

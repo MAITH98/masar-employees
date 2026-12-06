@@ -17,16 +17,17 @@ export function HomeHero() {
   return (
     // Same outer gutter as the header and footer, then the same max-w-7xl box.
     <section className="flex w-full flex-1 px-6 md:px-9 desk:min-h-0">
-      <div className="mx-auto flex w-full max-w-7xl flex-col justify-center gap-8 py-8 desk:grid desk:grid-cols-12 desk:gap-x-10 desk:py-0">
+      <div className="mx-auto flex w-full max-w-7xl flex-col justify-center gap-6 py-6 sm:gap-8 sm:py-8 desk:grid desk:grid-cols-12 desk:gap-x-10 desk:py-0">
         {/* Words: 4 of 12 columns on the start side. The column is the same height
             as the stage and exactly half its width minus one gap, so it can work
             out the monitor's size and place the title block on the centre line of
             the monitor's screen. */}
         <div className="relative z-20 desk:col-span-4 desk:h-full desk:[container-type:size] desk:[--mon:min(calc((200cqw+2.5rem)*0.84),calc((100cqh-6rem)*0.72*1.55))] desk:[--mtop:max(2rem,calc((100cqh-var(--mon)*0.68)/2-4cqh))]">
-          <div className="flex flex-col items-start gap-8 desk:absolute desk:inset-x-0 desk:top-[calc(var(--mtop)+var(--mon)*0.315)] desk:-translate-y-1/2">
+          <div className="flex flex-col items-center gap-8 text-center desk:absolute desk:items-start desk:text-start desk:inset-x-0 desk:top-[calc(var(--mtop)+var(--mon)*0.315)] desk:-translate-y-1/2">
+            {/* Centred on phones and tablets; start-aligned beside the stage on desktop. */}
             {/* "رحلة الموظف" in warm ink, then the goal word "كاملة" larger in
                 bronze. Gold only on the button badge; no blue. */}
-            <h1 key={lang} className="flex flex-col items-start font-display font-bold">
+            <h1 key={lang} className="flex flex-col items-center font-display font-bold desk:items-start">
               <span
                 className={
                   "leading-[1.15] text-ink-900 motion-safe:animate-rise " +
@@ -38,7 +39,7 @@ export function HomeHero() {
               <span
                 className={
                   "inline-block leading-[1.05] text-accent-700 motion-safe:animate-rise motion-safe:[animation-delay:140ms] " +
-                  (lang === "ar" ? "-ms-[0.12em] text-[72px] desk:text-[clamp(64px,12dvh,116px)]" : "text-[56px] desk:text-[clamp(48px,9dvh,92px)]")
+                  (lang === "ar" ? "desk:-ms-[0.12em] text-[72px] desk:text-[clamp(64px,12dvh,116px)]" : "text-[56px] desk:text-[clamp(48px,9dvh,92px)]")
                 }
               >
                 {t.landing.titleRest}
@@ -80,11 +81,15 @@ export function HomeHero() {
             <MonitorMockup>
               <TourScreen tour={tour} />
               {/* Playback controls, like a video player's: bottom centre of the white
-                  content area (offset by the 24% sidebar on the start side). */}
-              <div className="absolute inset-x-0 bottom-[5%] z-30 flex justify-center ps-[24%] pe-2">
+                  content area (offset by the 24% sidebar on the start side). On
+                  phones the screen is too small, so they sit under the monitor. */}
+              <div className="absolute inset-x-0 bottom-[5%] z-30 flex justify-center ps-[24%] pe-2 max-sm:hidden">
                 <TourPill tour={tour} />
               </div>
             </MonitorMockup>
+            <div className="mt-4 flex justify-center sm:hidden">
+              <TourPill tour={tour} showTitle />
+            </div>
           </div>
 
           <img
@@ -106,7 +111,7 @@ export function HomeHero() {
  * Worksy's "NEW · Introducing…" pill, as the walkthrough's controls: play/pause
  * wrapped in a progress ring, the current scene's icon and title, prev / next.
  */
-function TourPill({ tour }: { tour: Tour }) {
+function TourPill({ tour, showTitle = false }: { tour: Tour; showTitle?: boolean }) {
   const { t } = useI18n();
   if (tour.still) return null;
   const feature = t.landing.features[tour.scene];
@@ -150,7 +155,7 @@ function TourPill({ tour }: { tour: Tour }) {
         <span aria-hidden="true" className="text-accent-700 [&_svg]:size-5">
           <Icon />
         </span>
-        <span className="whitespace-nowrap max-sm:hidden">{feature.title}</span>
+        <span className={`whitespace-nowrap ${showTitle ? "max-[359px]:hidden" : "max-sm:hidden"}`}>{feature.title}</span>
         <span className="text-neutral-600" dir="ltr">
           {tour.scene + 1}/{tour.scenes}
         </span>

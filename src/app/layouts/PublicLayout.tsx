@@ -17,12 +17,15 @@ export async function loader() {
   return { user: await getSession() };
 }
 
-export type PublicHandle = { fitViewport?: boolean };
+/** fitViewport: one screen on desktop; fitPhone: also one screen on upright phones and tablets. */
+export type PublicHandle = { fitViewport?: boolean; fitPhone?: boolean };
 
 export function PublicLayout() {
   const { user } = useLoaderData<typeof loader>();
   const { t } = useI18n();
-  const fitViewport = useMatches().some((match) => (match.handle as PublicHandle | undefined)?.fitViewport);
+  const handles = useMatches().map((match) => match.handle as PublicHandle | undefined);
+  const fitViewport = handles.some((handle) => handle?.fitViewport);
+  const fitPhone = handles.some((handle) => handle?.fitPhone);
   const { pathname } = useLocation();
   // Signed in on the dashboard: the app shell has its own sidebar, so no site header/footer.
   const appMode = Boolean(user) && (pathname === "/dashboard" || pathname.startsWith("/dashboard/"));
@@ -38,11 +41,11 @@ export function PublicLayout() {
   }
 
   return (
-    <div className={`flex min-h-dvh flex-col ${fitViewport ? "desk:h-dvh desk:overflow-hidden" : ""}`}>
+    <div className={`flex min-h-dvh flex-col ${fitViewport ? "desk:h-dvh desk:overflow-hidden" : ""} ${fitPhone ? "fitphone:h-dvh fitphone:overflow-hidden" : ""}`}>
       <header className="relative z-30 shrink-0 px-2 pt-2 md:px-3">
-        <div className="relative flex h-18 items-center rounded-panel border border-neutral-200 bg-white/80 backdrop-blur-xl px-4 shadow-[0_4px_12px_-8px_rgb(28_26_23/0.25)] md:px-6">
+        <div className="relative flex h-18 items-center rounded-panel border border-neutral-200 bg-white/80 backdrop-blur-xl px-3 shadow-[0_4px_12px_-8px_rgb(28_26_23/0.25)] sm:px-4 md:px-6">
           <span aria-hidden="true" className="absolute inset-x-10 -bottom-px h-px bg-gradient-to-r from-transparent via-accent-500/70 to-transparent" />
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link to="/" aria-label={t.nav.home} className="justify-self-start rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900">
             <Logo name={t.appName} tagline={t.brandTagline} />
           </Link>

@@ -1,7 +1,10 @@
 // Public navigation: Home, Dashboard, Contact. A centred pill from md up;
-// below md a menu button opens the same links as a vertical list (no sideways rows).
+// below md a two-line menu button drops a sheet under the header (over a dimmed
+// page): numbered links in the display face, the current page in bronze with a
+// gold dot, and the language switch in a quiet footer row. No sideways rows.
 import { useEffect, useId, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link, useLocation } from "react-router";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -58,10 +61,10 @@ export function MobileNav() {
   const { t } = useI18n();
   const links = usePublicLinks();
   const [open, setOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const listId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const current = links.find((link) => link.active)?.label ?? t.nav.menu;
 
   // Close on Escape (focus back to the button) and on a press outside the menu.
   useEffect(() => {
@@ -85,48 +88,113 @@ export function MobileNav() {
 
   return (
     <div ref={rootRef} className="md:hidden">
+      {/* Icon-only menu button, no outline: two lines ("=") that turn and meet
+          in a cross ("×") while the menu is open. */}
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={listId}
+        aria-label={t.nav.menu}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 font-bold text-ink-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-ink-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
-        {current}
-        <svg viewBox="0 0 24 24" className={`size-5 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <span aria-hidden="true" className="relative block h-3 w-6">
+          <span
+            className={`absolute inset-x-0 h-0.5 rounded-full bg-current transition-[top,rotate] duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${
+              open ? "top-[5px] rotate-45" : "top-0"
+            }`}
+          />
+          <span
+            className={`absolute inset-x-0 h-0.5 rounded-full bg-current transition-[top,rotate] duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${
+              open ? "top-[5px] -rotate-45" : "top-[10px]"
+            }`}
+          />
+        </span>
       </button>
 
-      <div
-        id={listId}
-        hidden={!open}
-        className="absolute inset-x-4 top-full mt-2 rounded-panel border border-neutral-200 bg-white p-2 shadow-raised"
-      >
-        <ul className="flex flex-col">
-          {links.map((link) => (
-            <li key={link.to}>
-              <Link
-                to={link.to}
-                onClick={() => setOpen(false)}
-                aria-current={link.active ? "page" : undefined}
-                className={
-                  "flex min-h-12 items-center rounded-card px-4 font-bold " +
-                  (link.active ? "bg-ink-900 text-white" : "text-ink-900 hover:bg-neutral-100")
-                }
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-2 border-t border-neutral-200 pt-2">
-          <div className="flex justify-center">
-            <LanguageToggle />
-          </div>
-        </div>
-      </div>
+      {/* The scrim is portalled to <body>: the header's backdrop blur would
+          otherwise trap a fixed layer inside the header bar. */}
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              key="scrim"
+              aria-hidden="true"
+              className="fixed inset-0 z-20 bg-ink-900/25 backdrop-blur-[2px] md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id={listId}
+            className="absolute inset-x-0 top-full mt-2 origin-top overflow-hidden rounded-panel border border-neutral-200 bg-white shadow-raised"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {/* Gold hairline on the edge facing the header, like the header's own. */}
+            <span aria-hidden="true" className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-accent-500/70 to-transparent" />
+
+            <ul className="flex flex-col p-2">
+              {links.map((link, index) => (
+                <motion.li
+                  key={link.to}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.25, delay: reduceMotion ? 0 : 0.04 + index * 0.05 }}
+                >
+                  <Link
+                    to={link.to}
+                    onClick={() => setOpen(false)}
+                    aria-current={link.active ? "page" : undefined}
+                    className={
+                      "group flex min-h-16 items-center gap-4 rounded-card px-4 transition-colors " +
+                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-900 " +
+                      (link.active ? "bg-neutral-100" : "hover:bg-neutral-50")
+                    }
+                  >
+                    <span aria-hidden="true" dir="ltr" className="w-5 text-xs font-bold text-accent-700 tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className={`flex-1 font-display text-[26px] leading-tight font-bold ${link.active ? "text-accent-700" : "text-ink-900"}`}>
+                      {link.label}
+                    </span>
+                    {link.active ? (
+                      <span aria-hidden="true" className="size-2 rounded-full bg-accent-500" />
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="size-5 text-neutral-400 transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-ink-900 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 motion-reduce:transition-none"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    )}
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+
+            <div className="flex items-center justify-between gap-4 border-t border-neutral-200 bg-neutral-50 px-6 py-3">
+              <span className="text-sm font-bold text-ink-600">{t.demo.language}</span>
+              <LanguageToggle />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

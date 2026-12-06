@@ -22,10 +22,10 @@ type LogoProps = { name: string; tagline?: string; tone?: "dark" | "light"; clas
 export function Logo({ name, tagline, tone = "dark", className = "" }: LogoProps) {
   const light = tone === "light";
   return (
-    <span className={`flex items-center gap-3 ${className}`}>
-      <LogoMark surface={light ? "dark" : "light"} className="size-11" />
+    <span className={`flex min-w-0 items-center gap-2 sm:gap-3 ${className}`}>
+      <LogoMark surface={light ? "dark" : "light"} className="size-9 sm:size-11" />
       <span className="flex flex-col leading-tight">
-        <span className={`font-display text-xl font-bold whitespace-nowrap ${light ? "text-white" : "text-primary-900"}`}>{name}</span>
+        <span className={`font-display text-lg font-bold whitespace-nowrap max-[359px]:text-base sm:text-xl ${light ? "text-white" : "text-primary-900"}`}>{name}</span>
         {tagline && (
           <span className={`text-xs whitespace-nowrap max-sm:hidden ${light ? "text-primary-200" : "text-neutral-600"}`}>{tagline}</span>
         )}

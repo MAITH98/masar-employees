@@ -2,7 +2,8 @@
 // background with frosted white panels: a glass icon sidebar whose warm-ink
 // pill slides to the current page (like the public nav), and the page beside it. The avatar at the
 // foot of the sidebar opens an account sheet with the language switch, links
-// to the website and contact, and log out. On small screens the sidebar becomes a top bar.
+// to the website and contact, and log out. Below lg the sidebar becomes a tab bar
+// floating at the bottom centre (the logo leaves it; the account sheet opens upward).
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Form, Link, NavLink } from "react-router";
@@ -26,7 +27,7 @@ function HomeIcon() {
 }
 
 const railItem =
-  "flex size-11 items-center justify-center rounded-[14px] transition-colors " +
+  "flex size-11 items-center justify-center rounded-full transition-colors lg:rounded-[14px] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
 export function DashboardShell({ user, children }: { user: SessionUser; children: ReactNode }) {
@@ -48,10 +49,19 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
   ];
 
   return (
-    <section className="flex w-full flex-1 bg-neutral-50 p-3 md:p-5 lg:p-7 desk:min-h-0 desk:py-[clamp(1rem,3dvh,1.75rem)]">
+    <section className="flex w-full flex-1 bg-neutral-50 p-3 max-lg:pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:p-5 lg:p-7 desk:min-h-0 desk:py-[clamp(1rem,3dvh,1.75rem)]">
       <div className="mx-auto flex w-full flex-col gap-4 lg:flex-row lg:gap-7 desk:min-h-0">
-        <nav aria-label={t.demo.menu} className={`relative z-40 flex shrink-0 items-center gap-2 rounded-[26px] px-3 py-2 lg:w-[72px] lg:flex-col lg:px-0 lg:py-4 ${glass}`}>
-          <Link to="/dashboard" aria-label={t.tour.nav.home} className="rounded-card focus-visible:outline-2 focus-visible:outline-ink-900 lg:mb-4">
+        {/* Below lg: a tab bar floating at the bottom centre, like a mobile app's.
+            From lg: the icon rail on the start side. */}
+        <nav
+          aria-label={t.demo.menu}
+          className={
+            "z-40 flex shrink-0 items-center gap-2 rounded-full p-1.5 " +
+            "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:mx-auto max-lg:w-fit " +
+            `lg:relative lg:w-[72px] lg:flex-col lg:rounded-[26px] lg:px-0 lg:py-4 ${glass}`
+          }
+        >
+          <Link to="/dashboard" aria-label={t.tour.nav.home} className="rounded-card focus-visible:outline-2 focus-visible:outline-ink-900 max-lg:hidden lg:mb-4">
             <LogoMark surface="light" className="size-9 lg:size-10" />
           </Link>
 
@@ -71,7 +81,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
                         <motion.span
                           layoutId="rail-pill"
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-[14px] bg-ink-900 shadow-[0_6px_14px_-6px_rgb(28_26_23/0.6)]"
+                          className="absolute inset-0 rounded-full bg-ink-900 lg:rounded-[14px] shadow-[0_6px_14px_-6px_rgb(28_26_23/0.6)]"
                           transition={{
                             type: "spring",
                             stiffness: 420,
@@ -87,7 +97,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
             ))}
           </ul>
 
-          <ul className="ms-auto flex gap-1 lg:ms-0 lg:mt-auto lg:flex-col lg:gap-2">
+          <ul className="flex gap-1 border-s border-neutral-200 ps-2 lg:mt-auto lg:flex-col lg:gap-2 lg:border-s-0 lg:ps-0">
             <li>
               <AccountSheet user={user} />
             </li>
@@ -136,7 +146,9 @@ function AccountSheet({ user }: { user: SessionUser }) {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative">
+    // Below lg the sheet is placed against the whole tab bar (centred above it), so
+    // only from lg is this wrapper its positioning box.
+    <div ref={rootRef} className="lg:relative">
       <button
         ref={buttonRef}
         type="button"
@@ -157,8 +169,8 @@ function AccountSheet({ user }: { user: SessionUser }) {
         aria-label={t.demo.account}
         hidden={!open}
         className={
-          `absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-[26px] border border-white bg-[#fdfcf9]/97 p-4 text-ink-900 shadow-[0_24px_60px_-20px_rgb(28_26_23/0.45)] ` +
-          "lg:start-full lg:end-auto lg:top-auto lg:bottom-0 lg:ms-3 lg:mt-0"
+          `absolute -inset-x-3 bottom-full z-50 mb-3 rounded-[26px] border border-white bg-[#fdfcf9]/97 p-4 text-ink-900 shadow-[0_24px_60px_-20px_rgb(28_26_23/0.45)] ` +
+          "lg:inset-x-auto lg:start-full lg:bottom-0 lg:ms-3 lg:mb-0 lg:w-72"
         }
       >
         <div className="flex items-center gap-3 border-b border-neutral-900/[0.06] pb-3">
